@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>East 3 stock sharing portal</title>
 <meta name="claude:search" content="Dealer stock sharing portal for car dealerships. Dealers log in, upload free stock from an Excel sheet, search other dealers' vehicles by model, color, stock days and discount, and send, accept or decline requests to block a vehicle. An admin view covers all dealers. Blue and white, with a parking yard drawing on the login screen.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1d37c8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="East 3 Stock">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1330);--soft:light-dark(#eef2ff,#182050);--ink:light-dark(#10184a,#eef1ff);--dim:light-dark(#525b86,#aab3dc);--line:light-dark(#cfd7f5,#323c78);--blue:light-dark(#1d37c8,#93a8ff);--field:#1d37c8;--red:#d7122f;--ok:light-dark(#0b6b46,#7fe0b4);--bad:light-dark(#b30d26,#ff9aa8)}
@@ -33,7 +34,7 @@ a{color:var(--blue)}small,.dim{color:var(--dim);font-size:14px}.row{display:flex
 <section id="login"><div class="in">
 <div><h1>Maruti Suzuki Arena East&nbsp;3 Stock Sharing Portal</h1><p style="margin-top:14px">Find the vehicle your customer wants in another dealer's free stock, and ask for it.</p></div>
 <form id="lf"><label>Dealer code<input id="code" autocomplete="username" autocapitalize="characters" required></label><label>PIN<input id="pin" type="password" autocomplete="current-password" required></label><p id="lerr" role="alert" hidden></p><button class="go" id="lgo">Log in</button></form>
-<div id="try" hidden></div></div>
+<div id="inst" hidden><button type="button" id="instb" style="background:transparent;color:#fff;border-color:#fff">Install as an app</button><p id="insth" hidden style="margin-top:10px"></p></div><div id="try" hidden></div></div>
 <svg id="yard" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></section>
 
 <style>
@@ -73,7 +74,9 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN'), plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const MODELS=['ALTO K10','S-PRESSO','CELERIO','WAGON R','SWIFT','DZIRE','BREZZA','VICTORIS','ERTIGA','EECO','SUPER CARRY','TOUR H1','TOUR H3','TOUR S','TOUR M','TOUR V'];
 const HEX={WHITE:'#fdfdfd',YELLOW:'#f5c800',RED:'#c4121f',ORANGE:'#ef6c1a',SILVER:'#c5c9cf',GREY:'#666b73',BROWN:'#6b4330',BLUE:'#1f4fa8',GOLD:'#b59a5b',BEIGE:'#d8c7a3',GREEN:'#2f5d50',KHAKI:'#8a8560',BLACK:'#14161c'};
-const store={get(){try{return sessionStorage.getItem('e3token')}catch(e){return null}},set(v){try{v?sessionStorage.setItem('e3token',v):sessionStorage.removeItem('e3token')}catch(e){}}};
+/* Installed app: stay logged in until the 12-hour login ends. In a browser: until the tab is closed. */
+const INAPP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true, box=()=>INAPP?localStorage:sessionStorage;
+const store={get(){try{return box().getItem('e3token')}catch(e){return null}},set(v){try{v?box().setItem('e3token',v):box().removeItem('e3token')}catch(e){}}};
 let S=null,token=store.get(),tab='',V={},C={},D={},last='',busy=false,shown=100,draft=null,seen=null,errDealer='',dealM='',dealY='';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const day=t=>new Date(new Date(t).getTime()+198e5).toISOString().slice(0,10);
@@ -305,6 +308,10 @@ let ft;$('fq').oninput=()=>{clearTimeout(ft);ft=setTimeout(()=>{shown=100;if(S&&
 if(window.PREVIEW){$('note').hidden=false;$('note').textContent='Preview with sample stock. Any PIN works here. Changes disappear when you reload.';$('try').hidden=false;$('try').innerHTML='<p>Or choose who to log in as:</p><div class="row">'+'<select id="asd" aria-label="Dealer">'+window.PREVIEW.dealers.map(d=>`<option value="${d[0]}">${esc(d[1])}</option>`).join('')+'</select><button id="asb">Open</button></div>';
   $('try').onclick=async e=>{const c=e.target.id==='asb'&&$('asd').value;if(c){tab='';token=window.PREVIEW.token(c);accept(await send({action:'state',token}));draw();scrollTo(0,0);welcome()}}}
 else if(token)poll();
+/* Install button: Android and computers get the browser's own prompt, iPhones get the steps. */
+if(!INAPP){let ask0=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask0=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);if(ios)$('inst').hidden=false;
+  $('instb').onclick=()=>{if(ask0){ask0.prompt();ask0=null;$('inst').hidden=true}else{$('insth').textContent='On iPhone: tap the Share button in Safari, then Add to Home Screen, then Add.';$('insth').hidden=false}}}
 setInterval(poll,60000);setInterval(tick,30000);
 }
 </script></body></html>

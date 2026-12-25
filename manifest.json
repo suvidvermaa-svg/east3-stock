@@ -1,0 +1,31 @@
+{
+ "id": "./",
+ "name": "East 3 Stock Sharing Portal",
+ "short_name": "East 3 Stock",
+ "description": "Free stock sharing between East 3 dealers",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1d37c8",
+ "theme_color": "#1d37c8",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-round.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
